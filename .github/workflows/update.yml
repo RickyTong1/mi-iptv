@@ -1,0 +1,62 @@
+name: Build & Deploy Playlist
+
+# L2 文档：唯一的产物来源。定时 / push / 手动触发时，在 runner 上重新生成
+# playlist.m3u（跑 --validate 清死链），通过 GitHub Pages 官方 artifact 部署。
+# 产物不进 git 主干，因此本地与 CI 不会出现"两个 playlist 打架"。
+
+on:
+  schedule:
+    # UTC 06:17 ≈ 北京时间 14:17，每日自动更新（避开整点）
+    - cron: '17 6 * * *'
+  push:
+    branches: [main]
+    # 改了构建逻辑/手工源就重新部署；纯文档改动不必触发
+    paths:
+      - 'build_playlist.py'
+      - 'extra_streams.toml'
+      - '.github/workflows/update.yml'
+  workflow_dispatch: # 支持手动触发
+
+# Pages 官方部署所需权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时刻只跑一个部署，新的取消旧的
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Build playlist (validate to drop dead links)
+        # runner 视角验证：清掉真死链。注意地域受限流可能被误判，
+        # 实测净收益为正（多数死链是真死）。详见 README「诚实说明」。
+        run: python3 build_playlist.py --validate --no-cache --workers 80
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp playlist.m3u _site/playlist.m3u
+          printf '<!doctype html><meta charset="utf-8"><title>mi-iptv</title><h1>mi-iptv</h1><p><a href="playlist.m3u">playlist.m3u</a></p>' > _site/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

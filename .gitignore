@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 生成物（playlist 由 CI 构建并部署到 GitHub Pages，不入库——避免 2MB/天污染历史）
+playlist.m3u
+dead.log
+validate.log
+deploy/tv-setup-card.md
+
+# 本地审计/会话数据（非项目内容）
+.claude/
+
+# 播放器 APK（deploy 时下载，不入库）
+deploy/apks/
+
+# 本地缓存
+.cache/
+
+# macOS
+.DS_Store
+
+# 本地配置（可选，用于覆盖 deploy.sh 里的仓库地址）
+.env.local

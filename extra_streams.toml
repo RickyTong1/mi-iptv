@@ -1,0 +1,28 @@
+# 手工额外流 — iptv-org 未收录或用户指定
+# 用 Python 内置 tomllib 读取（零依赖）
+#
+# ⚠ 标注"非官方"的源为第三方转播，授权状态未经核实，可能随时失效。
+#   个人观看在多数司法管辖区不构成侵权（侵权主体是转播方），请知情使用。
+#
+# 追加新源：复制下面任意 [[stream]] 块，填 name/url/group 即可。
+# 可选字段：note（备注）、user_agent、referrer（流需要时填）。
+
+# === CNN（iptv-org 正式列表无可用流，这里用第三方转播源）===
+
+[[stream]]
+name = "CNN Headlines"
+url = "https://jmp2.uk/plu-66c45c274f25dd00092739ee.m3u8"
+group = "★推荐"
+note = "非官方转播源（jmp2.uk），非CNN官方，稳定性无保障"
+
+[[stream]]
+name = "CNNi"
+url = "https://jmp2.uk/plu-66c45afaa72e7b0008a2b153.m3u8"
+group = "★推荐"
+note = "非官方转播源（jmp2.uk），非CNN官方，稳定性无保障"
+
+# 在下面继续追加你的手工源：
+# [[stream]]
+# name = "XXX TV"
+# url = "https://example.com/stream.m3u8"
+# group = "自定义"
